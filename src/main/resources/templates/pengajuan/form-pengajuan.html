@@ -729,7 +729,7 @@
                         <option th:each="a : ${daftarAset}"
                                 th:value="${a.idAset}"
                                 th:attr="data-nama=${a.namaAset}, data-tarif=${a.tarifSewa}"
-                                th:text="${a.namaAset + ' (' + a.idAset + ') — Kapasitas ' + a.kapasitas + ' Org — Rp ' + #numbers.formatDecimal(a.tarifSewa,0,'POINT',0,'COMMA') + '/hari'}">
+                                th:text="${a.namaAset + ' — Kapasitas ' + a.kapasitas + ' Org — Rp ' + #numbers.formatDecimal(a.tarifSewa,0,'POINT',0,'COMMA') + '/hari'}">
                         </option>
                     </select>
                     <div class="invalid-feedback" th:errors="*{idAset}"></div>
@@ -751,10 +751,10 @@
                 <div class="row g-4 mb-4">
                     <div class="col-md-6">
                         <label class="field-label-figma">Sesi Penggunaan *</label>
-                        <select id="sesiPenggunaan" class="field-select-figma">
-                            <option value="Full Day (07.00 - 21.00 WIB)">Full Day (07.00 - 21.00 WIB)</option>
-                            <option value="Sesi Pagi - Siang (07.00 - 14.00 WIB)">Sesi Pagi - Siang (07.00 - 14.00 WIB)</option>
-                            <option value="Sesi Siang - Malam (14.00 - 21.00 WIB)">Sesi Siang - Malam (14.00 - 21.00 WIB)</option>
+                        <select id="sesiPenggunaan" name="sesiPenggunaan" class="field-select-figma">
+                            <option value="Full Day (07.00 - 21.00 WIB)" th:selected="${formDetail['sesiPenggunaan'] == 'Full Day (07.00 - 21.00 WIB)'}">Full Day (07.00 - 21.00 WIB)</option>
+                            <option value="Sesi Pagi - Siang (07.00 - 14.00 WIB)" th:selected="${formDetail['sesiPenggunaan'] == 'Sesi Pagi - Siang (07.00 - 14.00 WIB)'}">Sesi Pagi - Siang (07.00 - 14.00 WIB)</option>
+                            <option value="Sesi Siang - Malam (14.00 - 21.00 WIB)" th:selected="${formDetail['sesiPenggunaan'] == 'Sesi Siang - Malam (14.00 - 21.00 WIB)'}">Sesi Siang - Malam (14.00 - 21.00 WIB)</option>
                         </select>
                     </div>
                     <div class="col-md-6">
@@ -762,8 +762,8 @@
                         <!-- Pilihan bersih tanpa tulisan diskon, notif subsidi hanya muncul saat pilih civitas -->
                         <select id="kategoriPemohon" name="kategoriPemohon" class="field-select-figma" onchange="updateKalkulasi()">
                             <option value="">-- Pilih Kategori Pemohon --</option>
-                            <option value="civitas">Civitas Academica UB (Internal)</option>
-                            <option value="eksternal">Peminjam Eksternal / Umum / Instansi</option>
+                            <option value="civitas" th:selected="${formDetail['kategoriPemohon'] == 'civitas'}">Civitas Academica UB (Internal)</option>
+                            <option value="eksternal" th:selected="${formDetail['kategoriPemohon'] == 'eksternal'}">Peminjam Eksternal / Umum / Instansi</option>
                         </select>
                     </div>
                 </div>
@@ -795,44 +795,44 @@
                 <div class="row g-4 mb-4">
                     <div class="col-md-6">
                         <label class="field-label-figma">Nama Lengkap Penanggung Jawab *</label>
-                        <input type="text" id="inpNama" class="field-input-figma" value="" placeholder="Masukkan nama lengkap penanggung jawab" onkeyup="updateKalkulasi()">
+                        <input type="text" id="inpNama" name="namaPenanggungJawab" th:value="${formDetail['namaPenanggungJawab']}" class="field-input-figma" placeholder="Masukkan nama lengkap penanggung jawab" onkeyup="updateKalkulasi()">
                     </div>
                     <div class="col-md-6">
                         <label class="field-label-figma">Organisasi / Lembaga / Fakultas *</label>
-                        <input type="text" id="inpOrg" class="field-input-figma" value="" placeholder="Contoh: Himpunan Mahasiswa / BEM / Lembaga / Instansi" onkeyup="updateKalkulasi()">
+                        <input type="text" id="inpOrg" name="organisasi" th:value="${formDetail['organisasi']}" class="field-input-figma" placeholder="Contoh: Himpunan Mahasiswa / BEM / Lembaga / Instansi" onkeyup="updateKalkulasi()">
                     </div>
                 </div>
 
                 <div class="row g-4 mb-4">
                     <div class="col-md-6">
                         <label class="field-label-figma">Nomor Induk (NIM / NIP / NIK) *</label>
-                        <input type="text" id="inpNomorInduk" class="field-input-figma" value="" placeholder="NIM / NIP / NIK">
+                        <input type="text" id="inpNomorInduk" name="nomorInduk" th:value="${formDetail['nomorInduk']}" class="field-input-figma" placeholder="NIM / NIP / NIK">
                     </div>
                     <div class="col-md-6">
                         <label class="field-label-figma">Nomor WhatsApp Aktif *</label>
-                        <input type="text" id="inpWhatsApp" class="field-input-figma" value="" placeholder="Contoh: 081234567890">
+                        <input type="text" id="inpWhatsApp" name="nomorWhatsApp" th:value="${formDetail['nomorWhatsApp']}" class="field-input-figma" placeholder="Contoh: 081234567890">
                     </div>
                 </div>
 
                 <div class="row g-4 mb-4">
                     <div class="col-md-6">
                         <label class="field-label-figma">Alamat Email Resmi *</label>
-                        <input type="email" id="inpEmail" class="field-input-figma" value="" placeholder="nama@email.com">
+                        <input type="email" id="inpEmail" name="email" th:value="${formDetail['email']}" class="field-input-figma" placeholder="nama@email.com">
                     </div>
                     <div class="col-md-6">
                         <label class="field-label-figma">Estimasi Kehadiran Peserta (Orang) *</label>
-                        <input type="number" id="inpPeserta" class="field-input-figma" value="" placeholder="0">
+                        <input type="number" id="inpPeserta" name="estimasiPeserta" th:value="${formDetail['estimasiPeserta']}" class="field-input-figma" placeholder="0">
                     </div>
                 </div>
 
                 <div class="mb-4">
                     <label class="field-label-figma">Nama Kegiatan / Acara *</label>
-                    <input type="text" id="inpKegiatan" class="field-input-figma" value="" placeholder="Masukkan nama kegiatan / acara" onkeyup="updateKalkulasi()">
+                    <input type="text" id="inpKegiatan" name="namaKegiatan" th:value="${formDetail['namaKegiatan']}" class="field-input-figma" placeholder="Masukkan nama kegiatan / acara" onkeyup="updateKalkulasi()">
                 </div>
 
                 <div class="mb-4">
                     <label class="field-label-figma">Deskripsi Rencana Kegiatan &amp; Kebutuhan Teknis *</label>
-                    <textarea id="inpDeskripsi" class="field-input-figma" rows="3" placeholder="Deskripsikan tujuan acara, susunan teknis, dan kebutuhan ruangan..."></textarea>
+                    <textarea id="inpDeskripsi" name="deskripsiKegiatan" class="field-input-figma" rows="3" placeholder="Deskripsikan tujuan acara, susunan teknis, dan kebutuhan ruangan..." th:text="${formDetail['deskripsiKegiatan']}"></textarea>
                 </div>
 
                 <div class="d-flex justify-content-end gap-3">
@@ -880,8 +880,8 @@
                         <!-- State Kosong (Default) -->
                         <div id="emptyStateSurat">
                             <div class="dropzone-icon">+</div>
-                            <div class="fw-bold text-dark" id="labelFileSurat">Klik atau Tarik Berkas Surat Izin Dekan / KTP ke sini</div>
-                            <div class="text-muted small mt-1">Format PDF / JPG / PNG • Maksimal 5 MB</div>
+                            <div class="fw-bold text-dark" id="labelFileSurat">Klik atau Tarik Berkas Surat Pengantar Dekanat / KTP PDF ke sini</div>
+                            <div class="text-muted small mt-1">Format PDF • Maksimal 10 MB</div>
                         </div>
 
                         <!-- State Terunggah Sesuai Komponen Figma Variant 2 (83:69) -->
@@ -894,8 +894,8 @@
                             <button type="button" class="btn-remove-file" onclick="removeUploadedFile('fileSurat', 'emptyStateSurat', 'cardUploadedSurat', event)">Hapus</button>
                         </div>
 
-                        <input type="file" id="fileSurat" accept=".pdf,.jpg,.png" class="d-none"
-                               onchange="onFileChanged(this, 'emptyStateSurat', 'cardUploadedSurat', 'fileNameSurat', 'fileMetaSurat', null)">
+                        <input type="file" id="fileSurat" name="berkasSurat" accept=".pdf" class="d-none"
+                               onchange="onFileChanged(this, 'emptyStateSurat', 'cardUploadedSurat', 'fileNameSurat', 'fileMetaSurat', 'revDokumen')">
                     </div>
                 </div>
 
@@ -1036,6 +1036,15 @@
         document.getElementById(inputId).click();
     }
 
+    function updateRevDokumen() {
+        const pInput = document.getElementById('fileProposal');
+        const sInput = document.getElementById('fileSurat');
+        const names = [];
+        if (pInput && pInput.files && pInput.files[0]) names.push(pInput.files[0].name);
+        if (sInput && sInput.files && sInput.files[0]) names.push(sInput.files[0].name);
+        document.getElementById('revDokumen').innerText = names.length > 0 ? names.join(', ') : 'Belum dipilih';
+    }
+
     function onFileChanged(input, emptyId, cardId, nameId, metaId, revId) {
         if (input.files && input.files[0]) {
             const file = input.files[0];
@@ -1045,7 +1054,7 @@
             document.getElementById(nameId).innerText = file.name;
             document.getElementById(metaId).innerText = formatBytes(file.size) + ' • Berhasil diunggah';
             if (revId) {
-                document.getElementById(revId).innerText = file.name;
+                updateRevDokumen();
             }
         }
     }
@@ -1056,9 +1065,7 @@
         input.value = '';
         document.getElementById(cardId).style.display = 'none';
         document.getElementById(emptyId).style.display = 'block';
-        if (inputId === 'fileProposal') {
-            document.getElementById('revDokumen').innerText = 'Belum dipilih';
-        }
+        updateRevDokumen();
     }
 
     function initDragAndDrop(boxId, inputId, emptyId, cardId, nameId, metaId, revId) {
@@ -1115,6 +1122,8 @@
         text.innerText = message;
     }
 
+    let jadwalRequestSeq = 0;
+
     function updateKalkulasi() {
         const select = document.getElementById('selectAset');
         const opt = select.options[select.selectedIndex];
@@ -1128,7 +1137,7 @@
         // 1. Notif Subsidi: Hanya Muncul Saat Memilih Internal Civitas
         document.getElementById('boxSubsidi').style.display = (kategori === 'civitas') ? 'flex' : 'none';
 
-        // 2. Notif Jadwal: Hanya Muncul Begitu Tanggal Dipilih
+        // 2. Notif Jadwal: Cek real-time ke database H2 via endpoint backend
         const containerJadwal = document.getElementById('boxStatusJadwal');
         let hari = 0;
 
@@ -1140,21 +1149,26 @@
                 showJadwalStatus(false, 'Tanggal selesai peminjaman tidak boleh mendahului tanggal mulai sewa.');
             } else {
                 hari = Math.floor((d2 - d1) / (1000 * 60 * 60 * 24)) + 1;
-
-                // Cek Bentrok (AST-01 terisi pada 10 - 12 Des 2026 atau via API)
-                const tglBentrokMulai = new Date('2026-12-10');
-                const tglBentrokSelesai = new Date('2026-12-12');
-
-                const isBentrok = (idAset === 'AST-01') && (d1 <= tglBentrokSelesai && d2 >= tglBentrokMulai);
-
-                if (isBentrok) {
-                    showJadwalStatus(false, 'Jadwal aset pada tanggal tersebut sudah terisi (Dipesan). Silakan pilih tanggal lain.');
+                if (!idAset) {
+                    showJadwalStatus(false, 'Pilih fasilitas atau gedung terlebih dahulu untuk mengecek ketersediaan jadwal.');
                 } else {
-                    showJadwalStatus(true, 'Jadwal Bebas & Tersedia! Durasi peminjaman: ' + hari + ' Hari. Anda dapat melanjutkan ke pengisian data identitas kegiatan.');
+                    const reqSeq = ++jadwalRequestSeq;
+                    const url = '/pengajuan/api/cek-jadwal?idAset=' + encodeURIComponent(idAset)
+                        + '&tanggalMulai=' + encodeURIComponent(mulai)
+                        + '&tanggalSelesai=' + encodeURIComponent(selesai);
+                    fetch(url)
+                        .then(res => res.json())
+                        .then(data => {
+                            if (reqSeq !== jadwalRequestSeq) return;
+                            showJadwalStatus(Boolean(data.tersedia), data.pesan || '');
+                        })
+                        .catch(() => {
+                            if (reqSeq !== jadwalRequestSeq) return;
+                            showJadwalStatus(false, 'Gagal memeriksa ketersediaan jadwal ke server.');
+                        });
                 }
             }
         } else {
-            // Jika tanggal belum dipilih, notifikasi disembunyikan sama sekali
             containerJadwal.style.display = 'none';
         }
 
@@ -1189,7 +1203,8 @@
 
     document.addEventListener('DOMContentLoaded', function() {
         initDragAndDrop('dropzoneBoxProposal', 'fileProposal', 'emptyStateProposal', 'cardUploadedProposal', 'fileNameProposal', 'fileMetaProposal', 'revDokumen');
-        initDragAndDrop('dropzoneBoxSurat', 'fileSurat', 'emptyStateSurat', 'cardUploadedSurat', 'fileNameSurat', 'fileMetaSurat', null);
+        initDragAndDrop('dropzoneBoxSurat', 'fileSurat', 'emptyStateSurat', 'cardUploadedSurat', 'fileNameSurat', 'fileMetaSurat', 'revDokumen');
+        updateKalkulasi();
     });
 </script>
 

@@ -538,64 +538,67 @@
 
     <!-- KOTAK PENCARIAN NOMOR REGISTRASI FIGMA (1:817) -->
     <div class="search-card-figma">
-        <label class="search-label-figma">Masukkan Nomor Registrasi / Kode Pengajuan Sewa:</label>
-        <div class="d-flex gap-3">
-            <input type="text" class="search-input-figma"
-                   th:value="${!#lists.isEmpty(daftarPengajuan) ? daftarPengajuan[daftarPengajuan.size()-1].idPengajuan : 'UB-SEWA-2026-0891'}" readonly>
-            <button type="button" class="btn-navy-figma text-nowrap">Lacak Status</button>
-        </div>
+        <label for="inputCariId" class="search-label-figma">Masukkan Nomor Registrasi / Kode Pengajuan Sewa:</label>
+        <form th:action="@{/pengajuan}" method="get" class="d-flex gap-3">
+            <input type="text" id="inputCariId" name="id" class="search-input-figma"
+                   placeholder="Masukkan Nomor Registrasi Pengajuan"
+                   th:value="${idPencarian}">
+            <button type="submit" class="btn-navy-figma text-nowrap">Lacak Status</button>
+        </form>
+        <div th:if="${pesanCariError}" class="alert alert-warning mt-3 mb-0 py-2 small" th:text="${pesanCariError}"></div>
     </div>
 
     <!-- KARTU TIMELINE PELACAKAN FIGMA (1:824) -->
-    <div class="timeline-card-figma">
+    <div th:if="${pengajuanTerpilih != null}" class="timeline-card-figma">
         <!-- Header Timeline -->
         <div class="timeline-header">
             <div>
                 <div class="fw-bold small mb-1" style="color: var(--ub-navy);"
-                     th:text="${!#lists.isEmpty(daftarPengajuan) ? 'No. Pengajuan: ' + daftarPengajuan[daftarPengajuan.size()-1].idPengajuan : 'No. Pengajuan: UB-SEWA-2026-0891'}">
+                     th:text="${'No. Pengajuan: ' + pengajuanTerpilih.idPengajuan}">
                 </div>
                 <h3 class="fw-bold mb-1" style="color: var(--ub-navy); font-size: 22px;">Peminjaman Fasilitas Gedung Universitas Brawijaya</h3>
                 <div class="text-muted small"
-                     th:text="${!#lists.isEmpty(daftarPengajuan) ? 'Kode Aset: ' + daftarPengajuan[daftarPengajuan.size()-1].idAset + ' • Jadwal: ' + daftarPengajuan[daftarPengajuan.size()-1].tanggalMulaiSewa + ' s/d ' + daftarPengajuan[daftarPengajuan.size()-1].tanggalSelesaiSewa + ' • Status: Diajukan' : 'Gedung Samantha Krida (SAMKRI) • 20 - 21 Nov 2026 (2 Hari)'}">
+                     th:text="${(asetTerpilih != null ? asetTerpilih.namaAset : 'Fasilitas Kampus') + ' • ' + pengajuanTerpilih.tanggalMulaiSewa + ' s/d ' + pengajuanTerpilih.tanggalSelesaiSewa + ' (' + durasiHari + ' Hari) • Status: ' + pengajuanTerpilih.statusPengajuan}">
                 </div>
             </div>
-            <div class="badge-status-figma">⏳ ANTREAN VERIFIKASI DTUK</div>
+            <div class="badge-status-figma"
+                 th:text="${pengajuanTerpilih.statusPengajuan == 'Disetujui' ? '✓ DISETUJUI PIMPINAN' : (pengajuanTerpilih.statusPengajuan == 'Ditolak' ? '✕ PENGAJUAN DITOLAK' : 'ANTREAN VERIFIKASI DTUK')}">
+            </div>
         </div>
 
         <!-- VISUALISASI STEPPER 5 TAHAP DARI FIGMA -->
-        <!-- Khusus: Hanya Tahap 1 ("Pengajuan Dikirim") yang MENYALA, Tahap 2-5 ABU-ABU -->
         <div class="stepper-5-container">
             <div class="stepper-5-track-line"></div>
 
-            <!-- TAHAP 1: MENYALA (ACTIVE / COMPLETED) -->
+            <!-- TAHAP 1: PENGAJUAN DIKIRIM -->
             <div class="step-5-node lit">
                 <div class="circle-5-track">✓</div>
                 <div class="step-5-title">1. Pengajuan Dikirim</div>
                 <div class="step-5-desc">Formulir &amp; berkas proposal berhasil terdaftar di sistem.</div>
             </div>
 
-            <!-- TAHAP 2: ABU-ABU (INACTIVE) -->
-            <div class="step-5-node gray">
-                <div class="circle-5-track">2</div>
+            <!-- TAHAP 2: VERIFIKASI DTUK -->
+            <div th:class="${pengajuanTerpilih.statusPengajuan == 'Disetujui' ? 'step-5-node lit' : 'step-5-node gray'}">
+                <div class="circle-5-track" th:text="${pengajuanTerpilih.statusPengajuan == 'Disetujui' ? '✓' : '2'}">2</div>
                 <div class="step-5-title">2. Verifikasi DTUK</div>
-                <div class="step-5-desc">Menunggu pemeriksaan kelengkapan berkas staf DTUK.</div>
+                <div class="step-5-desc" th:text="${pengajuanTerpilih.statusPengajuan == 'Disetujui' ? 'Berkas persyaratan telah diverifikasi staf DTUK.' : 'Menunggu pemeriksaan kelengkapan berkas staf DTUK.'}"></div>
             </div>
 
-            <!-- TAHAP 3: ABU-ABU (INACTIVE) -->
-            <div class="step-5-node gray">
-                <div class="circle-5-track">3</div>
+            <!-- TAHAP 3: APPROVAL BERJENJANG -->
+            <div th:class="${pengajuanTerpilih.statusPengajuan == 'Disetujui' ? 'step-5-node lit' : 'step-5-node gray'}">
+                <div class="circle-5-track" th:text="${pengajuanTerpilih.statusPengajuan == 'Disetujui' ? '✓' : '3'}">3</div>
                 <div class="step-5-title">3. Approval Berjenjang</div>
-                <div class="step-5-desc">Antrean Humas UB &rarr; Dekan &rarr; Kepala DTUK.</div>
+                <div class="step-5-desc">Antrean Humas UB &rarr; Wakil Dekan &rarr; Kepala DTUK.</div>
             </div>
 
-            <!-- TAHAP 4: ABU-ABU (INACTIVE) -->
+            <!-- TAHAP 4: PEMBAYARAN TAGIHAN -->
             <div class="step-5-node gray">
                 <div class="circle-5-track">4</div>
                 <div class="step-5-title">4. Pembayaran Tagihan</div>
-                <div class="step-5-desc">Menunggu penerbitan invoice resmi PNBP UB.</div>
+                <div class="step-5-desc" th:text="${pengajuanTerpilih.statusPengajuan == 'Disetujui' ? 'Invoice PNBP UB siap untuk pelunasan.' : 'Menunggu penerbitan invoice resmi PNBP UB.'}"></div>
             </div>
 
-            <!-- TAHAP 5: ABU-ABU (INACTIVE) -->
+            <!-- TAHAP 5: SURAT IZIN TERBIT -->
             <div class="step-5-node gray">
                 <div class="circle-5-track">5</div>
                 <div class="step-5-title">5. Surat Izin Terbit</div>
@@ -605,35 +608,29 @@
 
         <!-- 2 KOLOM DETAIL & AKSI FIGMA (1:863) -->
         <div class="row g-4">
-            <!-- Kolom Kiri: Riwayat Persetujuan Berjenjang -->
+            <!-- Kolom Kiri: Riwayat Persetujuan Berjenjang (Dinamis dari Tabel Persetujuan) -->
             <div class="col-lg-7">
                 <div class="history-box-figma">
                     <h6 class="fw-bold mb-3" style="color: var(--ub-navy); font-size: 15px;">Catatan Riwayat Persetujuan Berjenjang:</h6>
 
-                    <div class="mb-3 pb-3 border-bottom border-secondary border-opacity-10">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <span class="fw-bold small" style="color: #1e293b;">1. Staf Verifikator DTUK UB</span>
-                            <span class="badge bg-warning text-dark" style="font-size: 11px;">Menunggu Verifikasi</span>
-                        </div>
-                        <div class="text-muted small" style="font-size: 12.5px;">
-                            Berkas dokumen persyaratan (PDF) telah tersimpan dan jadwal fasilitas telah dikunci dengan status <strong class="text-danger">Dipesan</strong>.
-                        </div>
+                    <div th:if="${#lists.isEmpty(persetujuanTerpilih)}" class="text-muted small">
+                        Belum ada data antrean persetujuan untuk pengajuan ini.
                     </div>
 
-                    <div class="mb-3 pb-3 border-bottom border-secondary border-opacity-10">
+                    <div th:each="pr, iter : ${persetujuanTerpilih}"
+                         th:class="${!iter.last ? 'mb-3 pb-3 border-bottom border-secondary border-opacity-10' : ''}">
                         <div class="d-flex justify-content-between align-items-center mb-1">
-                            <span class="fw-semibold small text-muted">2. Kasubag Humas &amp; Protokoler UB</span>
-                            <span class="badge bg-light text-secondary border" style="font-size: 11px;">Dalam Antrean</span>
+                            <span class="fw-bold small" style="color: #1e293b;"
+                                  th:text="${iter.count + '. ' + pr.levelPersetujuan}">
+                            </span>
+                            <span th:class="${pr.status == 'Disetujui' ? 'badge bg-success' : (pr.status == 'Ditolak' ? 'badge bg-danger' : 'badge bg-warning text-dark')}"
+                                  style="font-size: 11px;"
+                                  th:text="${pr.status}">
+                            </span>
                         </div>
-                        <div class="text-muted small" style="font-size: 12px;">Menunggu hasil verifikasi administratif DTUK.</div>
-                    </div>
-
-                    <div>
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <span class="fw-semibold small text-muted">3. Kepala DTUK Universitas Brawijaya (Final Approval)</span>
-                            <span class="badge bg-light text-secondary border" style="font-size: 11px;">Dalam Antrean</span>
+                        <div class="text-muted small" style="font-size: 12.5px;"
+                             th:text="${pr.status == 'Disetujui' ? 'Persetujuan tingkat ' + pr.levelPersetujuan + ' telah disetujui.' : (pr.status == 'Ditolak' ? 'Pengajuan ditolak pada tingkat ' + pr.levelPersetujuan + '.' : 'Menunggu peninjauan dan persetujuan dari ' + pr.levelPersetujuan + '.')}">
                         </div>
-                        <div class="text-muted small" style="font-size: 12px;">Persetujuan akhir sebelum penerbitan invoice resmi pembayaran.</div>
                     </div>
                 </div>
             </div>
@@ -642,55 +639,52 @@
             <div class="col-lg-5">
                 <div class="invoice-box-figma">
                     <div>
-                        <span class="badge bg-warning text-dark mb-2" style="font-size: 11px; font-weight: 700;">MENUNGGU VERIFIKASI BERKAS</span>
-                        <h5 class="fw-bold mb-2" style="color: var(--ub-navy); font-size: 17px;">Pengajuan Berhasil Tercatat</h5>
+                        <span class="badge bg-warning text-dark mb-2" style="font-size: 11px; font-weight: 700;"
+                              th:text="${pengajuanTerpilih.statusPengajuan == 'Disetujui' ? 'SIAP PEMBAYARAN' : 'MENUNGGU VERIFIKASI BERKAS'}">
+                        </span>
+                        <h5 class="fw-bold mb-2" style="color: var(--ub-navy); font-size: 17px;"
+                            th:text="${pengajuanTerpilih.statusPengajuan == 'Disetujui' ? 'Pengajuan Telah Disetujui' : 'Pengajuan Berhasil Tercatat'}">
+                        </h5>
                         <p class="small text-muted mb-3" style="font-size: 13px; line-height: 1.5;"
-                           th:text="${!#lists.isEmpty(daftarPengajuan) ? 'Total estimasi biaya: Rp ' + #numbers.formatDecimal(daftarPengajuan[daftarPengajuan.size()-1].totalBiaya,0,'POINT',0,'COMMA') + '. Tagihan resmi akan diterbitkan setelah berkas disetujui pimpinan.' : 'Total tagihan sewa fasilitas akan ditampilkan setelah pengajuan diverifikasi.'}">
+                           th:text="${'Total estimasi biaya: Rp ' + #numbers.formatDecimal(pengajuanTerpilih.totalBiaya,0,'POINT',0,'COMMA') + '. Status saat ini: ' + pengajuanTerpilih.statusPengajuan + '.'}">
                         </p>
                     </div>
 
                     <div class="d-flex flex-column gap-2 mt-3">
                         <a th:href="@{/pengajuan/tambah}" class="btn-navy-figma w-100">+ Ajukan Peminjaman Lainnya</a>
-                        <a th:href="@{/pengajuan}" class="btn-outline-figma w-100">Cek Jadwal di Kalender</a>
+                        <a th:href="@{/pengajuan}" class="btn-outline-figma w-100">Tampilkan Pengajuan Terbaru</a>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- TABEL LOG DATABASE H2 (Fitur Sementara untuk Pengujian & Verifikasi Entitas DPPL) -->
+    <!-- TABEL LOG DATABASE H2 (Fitur Sementara untuk Pengujian & Verifikasi 5 Entitas DPPL) -->
     <div class="db-log-card">
         <h6 class="fw-bold mb-3" style="color: var(--ub-navy); font-size: 15px;">Log Database Real-time (Sementara) — Verifikasi 5 Entitas DPPL</h6>
 
-        <!-- 1. Tabel Pengajuan -->
+        <!-- 1. Tabel Aset -->
         <div class="mb-4">
             <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="fw-bold small text-secondary">1. Tabel Entitas Pengajuan (Transaksi Aktif):</span>
-                <span class="badge bg-primary text-white" th:text="${daftarPengajuan.size() + ' Data'}"></span>
+                <span class="fw-bold small text-secondary">1. Tabel Entitas Aset (Katalog Fasilitas):</span>
+                <span class="badge bg-secondary text-white" th:text="${daftarAset.size() + ' Aset'}"></span>
             </div>
             <div class="table-responsive">
                 <table class="table table-sm table-bordered align-middle mb-0 small">
                     <thead class="table-light">
                         <tr>
-                            <th>ID Pengajuan</th>
-                            <th>Kode Aset</th>
-                            <th>Tanggal Mulai</th>
-                            <th>Tanggal Selesai</th>
-                            <th>Status Pengajuan</th>
-                            <th>Total Biaya</th>
+                            <th>ID Aset</th>
+                            <th>Nama Aset</th>
+                            <th>Kapasitas</th>
+                            <th>Tarif Sewa / Hari</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr th:if="${#lists.isEmpty(daftarPengajuan)}">
-                            <td colspan="6" class="text-center text-muted py-2">Belum ada data transaksi pengajuan tersimpan.</td>
-                        </tr>
-                        <tr th:each="p : ${daftarPengajuan}">
-                            <td class="fw-bold" style="color: var(--ub-navy);" th:text="${p.idPengajuan}"></td>
-                            <td th:text="${p.idAset}"></td>
-                            <td th:text="${p.tanggalMulaiSewa}"></td>
-                            <td th:text="${p.tanggalSelesaiSewa}"></td>
-                            <td><span class="badge bg-success" th:text="${p.statusPengajuan}"></span></td>
-                            <td class="fw-bold" th:text="${'Rp ' + #numbers.formatDecimal(p.totalBiaya, 0, 'POINT', 0, 'COMMA')}"></td>
+                        <tr th:each="a : ${daftarAset}">
+                            <td class="fw-bold" style="color: var(--ub-navy);" th:text="${a.idAset}"></td>
+                            <td th:text="${a.namaAset}"></td>
+                            <td th:text="${a.kapasitas + ' Org'}"></td>
+                            <td class="fw-bold" th:text="${'Rp ' + #numbers.formatDecimal(a.tarifSewa, 0, 'POINT', 0, 'COMMA')}"></td>
                         </tr>
                     </tbody>
                 </table>
@@ -698,7 +692,7 @@
         </div>
 
         <!-- 2. Tabel Jadwal Aset -->
-        <div>
+        <div class="mb-4">
             <div class="d-flex justify-content-between align-items-center mb-2">
                 <span class="fw-bold small text-secondary">2. Tabel Entitas Jadwal Aset (Slot Terkunci &amp; Tersedia):</span>
                 <span class="badge bg-danger text-white" th:text="${daftarJadwal.size() + ' Slot'}"></span>
@@ -723,6 +717,117 @@
                             <td>
                                 <span th:class="${j.statusKetersediaan == 'Dipesan' ? 'badge bg-danger' : 'badge bg-success'}"
                                       th:text="${j.statusKetersediaan}">
+                                </span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 3. Tabel Pengajuan -->
+        <div class="mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="fw-bold small text-secondary">3. Tabel Entitas Pengajuan (Transaksi Aktif):</span>
+                <span class="badge bg-primary text-white" th:text="${daftarPengajuan.size() + ' Data'}"></span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered align-middle mb-0 small">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID Pengajuan</th>
+                            <th>Kode Aset</th>
+                            <th>Tanggal Mulai</th>
+                            <th>Tanggal Selesai</th>
+                            <th>Status Pengajuan</th>
+                            <th>Total Biaya</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${#lists.isEmpty(daftarPengajuan)}">
+                            <td colspan="6" class="text-center text-muted py-2">Belum ada data transaksi pengajuan tersimpan.</td>
+                        </tr>
+                        <tr th:each="p : ${daftarPengajuan}">
+                            <td class="fw-bold" style="color: var(--ub-navy);">
+                                <a th:href="@{/pengajuan(id=${p.idPengajuan})}" th:text="${p.idPengajuan}"></a>
+                            </td>
+                            <td th:text="${p.idAset}"></td>
+                            <td th:text="${p.tanggalMulaiSewa}"></td>
+                            <td th:text="${p.tanggalSelesaiSewa}"></td>
+                            <td>
+                                <span th:class="${p.statusPengajuan == 'Disetujui' ? 'badge bg-success' : (p.statusPengajuan == 'Ditolak' ? 'badge bg-danger' : 'badge bg-primary')}"
+                                      th:text="${p.statusPengajuan}">
+                                </span>
+                            </td>
+                            <td class="fw-bold" th:text="${'Rp ' + #numbers.formatDecimal(p.totalBiaya, 0, 'POINT', 0, 'COMMA')}"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 4. Tabel Dokumen -->
+        <div class="mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="fw-bold small text-secondary">4. Tabel Entitas Dokumen (Berkas Persyaratan PDF):</span>
+                <span class="badge bg-info text-dark" th:text="${daftarDokumen.size() + ' Berkas'}"></span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered align-middle mb-0 small">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID Dokumen</th>
+                            <th>ID Pengajuan</th>
+                            <th>Path File</th>
+                            <th>Status Verifikasi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${#lists.isEmpty(daftarDokumen)}">
+                            <td colspan="4" class="text-center text-muted py-2">Belum ada berkas dokumen tersimpan.</td>
+                        </tr>
+                        <tr th:each="d : ${daftarDokumen}">
+                            <td class="fw-bold" th:text="${d.idDokumen}"></td>
+                            <td th:text="${d.idPengajuan}"></td>
+                            <td th:text="${d.pathFile}"></td>
+                            <td>
+                                <span th:class="${d.statusVerifikasi == 'Valid' ? 'badge bg-success' : (d.statusVerifikasi == 'Ditolak' ? 'badge bg-danger' : 'badge bg-warning text-dark')}"
+                                      th:text="${d.statusVerifikasi}">
+                                </span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 5. Tabel Persetujuan -->
+        <div>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="fw-bold small text-secondary">5. Tabel Entitas Persetujuan (Antrean Berjenjang):</span>
+                <span class="badge bg-warning text-dark" th:text="${daftarPersetujuan.size() + ' Antrean'}"></span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered align-middle mb-0 small">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID Persetujuan</th>
+                            <th>ID Pengajuan</th>
+                            <th>Level Persetujuan</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${#lists.isEmpty(daftarPersetujuan)}">
+                            <td colspan="4" class="text-center text-muted py-2">Belum ada antrean persetujuan tersimpan.</td>
+                        </tr>
+                        <tr th:each="pr : ${daftarPersetujuan}">
+                            <td class="fw-bold" th:text="${pr.idPersetujuan}"></td>
+                            <td th:text="${pr.idPengajuan}"></td>
+                            <td th:text="${pr.levelPersetujuan}"></td>
+                            <td>
+                                <span th:class="${pr.status == 'Disetujui' ? 'badge bg-success' : (pr.status == 'Ditolak' ? 'badge bg-danger' : 'badge bg-warning text-dark')}"
+                                      th:text="${pr.status}">
                                 </span>
                             </td>
                         </tr>
