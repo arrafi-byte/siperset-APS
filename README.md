@@ -14,16 +14,25 @@ SIPERSET UB adalah platform web berbasis **Spring Boot & Thymeleaf** yang diranc
 
 ```text
 siperset/
-├── .github/                                  # Direktori konfigurasi & automasi GitHub
+├── .github/
+│   └── modernize/
+│       └── java-upgrade/
+│           ├── hooks/
+│           │   └── scripts/
+│           │       ├── recordToolUse.ps1     # Script pencatatan tool upgrade Java (Windows)
+│           │       └── recordToolUse.sh      # Script pencatatan tool upgrade Java (Linux/macOS)
+│           └── .gitignore
 ├── .mvn/
 │   └── wrapper/
 │       └── maven-wrapper.properties        # Konfigurasi versi Maven Wrapper
+├── .vscode/
+│   └── settings.json                         # Konfigurasi workspace VS Code
 ├── src/
 │   ├── main/
 │   │   ├── java/com/example/siperset/
 │   │   │   ├── controller/
 │   │   │   │   ├── HomeController.java       # Routing root (/) langsung redirect ke form pengajuan
-│   │   │   │   └── PengajuanController.java  # Handler form sewa, submit data, pelacakan, & REST API
+│   │   │   │   └── PengajuanController.java  # Handler form sewa, submit data, pelacakan, & API
 │   │   │   ├── model/
 │   │   │   │   ├── Aset.java                 # Entitas fasilitas kampus & tarif sewa
 │   │   │   │   ├── Dokumen.java              # Entitas berkas persyaratan (PDF)
@@ -45,14 +54,15 @@ siperset/
 │   │       │       └── logo-ub.png           # Aset visual logo resmi Universitas Brawijaya
 │   │       ├── templates/
 │   │       │   └── pengajuan/
-│   │       │       ├── form-pengajuan.html   # Halaman formulir wizard 4 langkah (Figma)
-│   │       │       └── hasil.html            # Halaman tracking & log database (Figma)
+│   │       │       ├── form-pengajuan.html   # Halaman formulir wizard 4 langkah 
+│   │       │       └── hasil.html            # Halaman tracking & log 5 entitas database 
 │   │       └── application.properties        # Konfigurasi database H2, port, & upload multipart
 │   └── test/
 │       └── java/com/example/siperset/
 │           └── SipersetApplicationTests.java # Unit testing konteks Spring Boot
 ├── dummy berkas 1.pdf                        # Berkas PDF dummy 1 (untuk uji coba upload proposal)
 ├── dummy berkas 2.pdf                        # Berkas PDF dummy 2 (untuk uji coba upload surat dekanat)
+├── testError.txt                             # Berkas non-PDF dummy (untuk uji validasi format unggahan)
 ├── Universitas Brawijaya (UB) Logo - Colored - 254x256 - zonalogo.com.png # Asset gambar logo resmi UB (resolusi tinggi)
 ├── .gitattributes
 ├── .gitignore
